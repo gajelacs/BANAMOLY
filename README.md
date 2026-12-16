@@ -1,4 +1,4 @@
-# BANAMOLY — Banana Pudding Website
+# BANAMOLY - Banana Pudding Website
 
 **A little banana happiness, made just for you!**
 
@@ -317,5 +317,5 @@ Developed as a Full-Stack Website Project.
 
 ---
 
-*BANAMOLY*
-__A little banana happiness, made just for you__
+**BANAMOLY;**
+*A little banana happiness, made just for you!<3*

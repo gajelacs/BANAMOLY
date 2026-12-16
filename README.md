@@ -309,7 +309,7 @@ Beberapa hal yang perlu diperhatikan:
 
 ## 11. Pengembang
 
-**BANAMOLY — Banana Pudding Website**
+**BANAMOLY - Banana Pudding Website**
 
 Developed as a Full-Stack Website Project.
 
@@ -317,4 +317,5 @@ Developed as a Full-Stack Website Project.
 
 ---
 
-*BANAMOLY — A little banana happiness, made just for you.* 🍌
+*BANAMOLY*
+__A little banana happiness, made just for you__

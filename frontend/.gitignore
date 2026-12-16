@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.DS_Store
+*.local
+
+# Local environment and SQLite files are private and should not be committed.
+.env
+backend/.env
+backend/data/*.sqlite
+backend/data/*.sqlite-shm
+backend/data/*.sqlite-wal

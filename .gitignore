@@ -1,0 +1,24 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables (rahasia)
+.env
+.env.*
+!.env.example
+
+# Build files
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Local SQLite database
+backend/data/*.sqlite*

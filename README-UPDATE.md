@@ -1,4 +1,4 @@
-# BANAMOLY — Panduan Update PWA, Keranjang, CRUD, dan Database
+# BANAMOLY - Panduan Update PWA, Keranjang, CRUD, dan Database
 
 ## 1. Kebutuhan versi Node.js
 
@@ -15,23 +15,23 @@ Jika Node.js masih di bawah 22.13.0, perbarui ke Node.js 22 LTS atau versi lebih
 
 ## 2. File yang ditambahkan atau diperbarui
 
-- `backend/Database.mjs` — membuat database SQLite dan tabel `menu_items`, `orders`, `order_items`.
-- `backend/server.mjs` — API menu, CRUD owner, transaksi, dan konfigurasi pengantaran.
-- `backend/.env.example` — contoh kunci admin dan jam pengantaran.
-- `backend/data/` — folder database; file `.sqlite` dibuat otomatis saat backend pertama kali dijalankan.
-- `frontend/src/app.jsx` — UI, CRUD menu, keranjang, validasi telepon, checkout, dan PWA install prompt.
-- `frontend/src/app.css` — styling panel admin, keranjang, pengantaran, dan foto section Home.
-- `frontend/src/main.jsx` — registrasi Service Worker.
-- `frontend/public/manifest.webmanifest` — identitas aplikasi PWA.
-- `frontend/public/service-worker.js` — cache shell dan aset statis; endpoint API tidak di-cache.
-- `frontend/public/offline.html` — tampilan saat perangkat offline.
-- `frontend/public/icons/` — ikon aplikasi PWA.
+- `backend/Database.mjs` : membuat database SQLite dan tabel `menu_items`, `orders`, `order_items`.
+- `backend/server.mjs` : API menu, CRUD owner, transaksi, dan konfigurasi pengantaran.
+- `backend/.env.example` : contoh kunci admin dan jam pengantaran.
+- `backend/data/` : folder database; file `.sqlite` dibuat otomatis saat backend pertama kali dijalankan.
+- `frontend/src/app.jsx` : UI, CRUD menu, keranjang, validasi telepon, checkout, dan PWA install prompt.
+- `frontend/src/app.css` : styling panel admin, keranjang, pengantaran, dan foto section Home.
+- `frontend/src/main.jsx` : registrasi Service Worker.
+- `frontend/public/manifest.webmanifest` : identitas aplikasi PWA.
+- `frontend/public/service-worker.js` : cache shell dan aset statis; endpoint API tidak di-cache.
+- `frontend/public/offline.html` : tampilan saat perangkat offline.
+- `frontend/public/icons/` : ikon aplikasi PWA.
 
 ## 3. Terminal: instalasi pertama kali
 
 Buka dua terminal terpisah di VS Code.
 
-### Terminal 1 — Backend
+### Terminal 1 - Backend
 
 Windows PowerShell:
 
@@ -64,7 +64,7 @@ OWNER_DELIVERY_FEE=8000
 
 Jangan membagikan file `.env`. Panel admin tidak akan aktif sampai `BANAMOLY_ADMIN_KEY` diisi. Jangan membagikan file `.env`.
 
-### Terminal 2 — Frontend
+### Terminal 2 - Frontend
 
 ```bash
 cd frontend

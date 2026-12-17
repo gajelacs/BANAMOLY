@@ -138,10 +138,16 @@ function loadGoogleMaps(apiKey) {
   return window.__banamolyMapsPromise;
 }
 
+
 function GoogleMapPicker({ apiKey, onLocationChange }) {
   const mapElement = useRef(null);
   const onLocationChangeRef = useRef(onLocationChange);
-  const [mapStatus, setMapStatus] = useState(!apiKey || apiKey.includes('MASUKKAN_') ? 'missing-key' : 'loading');
+
+  const [mapStatus, setMapStatus] = useState(
+    !apiKey || apiKey.includes('MASUKKAN_')
+      ? 'missing-key'
+      : 'loading'
+  );
   const [mapError, setMapError] = useState('');
 
   useEffect(() => {
@@ -149,7 +155,9 @@ function GoogleMapPicker({ apiKey, onLocationChange }) {
   }, [onLocationChange]);
 
   useEffect(() => {
-    if (!apiKey || apiKey.includes('MASUKKAN_')) return undefined;
+    if (!apiKey || apiKey.includes('MASUKKAN_')) {
+      return undefined;
+    }
 
     let isMounted = true;
     let mapInstance;
@@ -163,7 +171,7 @@ function GoogleMapPicker({ apiKey, onLocationChange }) {
 
         mapInstance = new google.maps.Map(mapElement.current, {
           center: DEFAULT_MAP_CENTER,
-          zoom: 14,
+          zoom: 15,
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: true,
@@ -179,31 +187,77 @@ function GoogleMapPicker({ apiKey, onLocationChange }) {
         });
 
         const geocoder = new google.maps.Geocoder();
+
+        // Mengubah koordinat Maps menjadi alamat.
         const updateSelectedLocation = (latLng) => {
-          const point = { lat: latLng.lat(), lng: latLng.lng() };
-          onLocationChangeRef.current({ ...point, formattedAddress: 'Sedang mencari alamat...' });
-          geocoder.geocode({ location: point }, (results, status) => {
-            if (!isMounted) return;
-            const formattedAddress = status === 'OK' && results?.[0]
-              ? results[0].formatted_address
-              : 'Alamat belum ditemukan. Silakan lengkapi detail alamat secara manual.';
-            onLocationChangeRef.current({ ...point, formattedAddress });
+          if (!latLng) return;
+
+          const point = {
+            lat: typeof latLng.lat === 'function'
+              ? latLng.lat()
+              : latLng.lat,
+            lng: typeof latLng.lng === 'function'
+              ? latLng.lng()
+              : latLng.lng
+          };
+
+          onLocationChangeRef.current({
+            ...point,
+            formattedAddress: 'Sedang mencari alamat...'
           });
+
+          geocoder.geocode(
+            { location: point },
+            (results, status) => {
+              if (!isMounted) return;
+
+              if (status === 'OK' && results?.length > 0) {
+                onLocationChangeRef.current({
+                  ...point,
+                  formattedAddress: results[0].formatted_address
+                });
+              } else {
+                let message = 'Alamat belum ditemukan. Silakan isi alamat manual.';
+
+                if (status === 'REQUEST_DENIED') {
+                  message = 'Akses Geocoding ditolak. Periksa API Key dan Geocoding API.';
+                } else if (status === 'OVER_QUERY_LIMIT') {
+                  message = 'Batas penggunaan Google Maps tercapai. Coba beberapa saat lagi.';
+                } else if (status === 'ZERO_RESULTS') {
+                  message = 'Alamat tidak ditemukan di titik ini. Coba geser pin sedikit.';
+                } else if (status !== 'OK') {
+                  message = `Gagal mencari alamat (${status}).`;
+                }
+
+                console.error('Geocoding error:', status);
+
+                onLocationChangeRef.current({
+                  ...point,
+                  formattedAddress: message
+                });
+              }
+            }
+          );
         };
 
+        // Ketika pelanggan mengetuk lokasi pada peta.
         mapClickListener = mapInstance.addListener('click', (event) => {
           if (!event.latLng) return;
+
           marker.setPosition(event.latLng);
           updateSelectedLocation(event.latLng);
         });
-        markerDragListener = marker.addListener('dragend', (event) => {
-          if (event.latLng) updateSelectedLocation(event.latLng);
+
+        // Ketika pelanggan menggeser pin merah.
+        markerDragListener = marker.addListener('dragend', () => {
+          updateSelectedLocation(marker.getPosition());
         });
 
         setMapStatus('ready');
       })
       .catch((error) => {
         if (!isMounted) return;
+
         setMapError(error.message);
         setMapStatus('error');
       });
@@ -219,16 +273,34 @@ function GoogleMapPicker({ apiKey, onLocationChange }) {
 
   return (
     <div className="map-picker-wrap">
-      <div ref={mapElement} className="google-map" aria-label="Peta Google Maps untuk memilih alamat" />
-      {mapStatus === 'loading' && <div className="map-placeholder"><span className="map-placeholder-icon">🗺️</span><strong>Menyiapkan peta...</strong></div>}
+      <div
+        ref={mapElement}
+        className="google-map"
+        aria-label="Peta Google Maps untuk memilih alamat"
+      />
+
+      {mapStatus === 'loading' && (
+        <div className="map-placeholder">
+          <span className="map-placeholder-icon">🗺️</span>
+          <strong>Menyiapkan peta...</strong>
+        </div>
+      )}
+
       {mapStatus === 'missing-key' && (
         <div className="map-placeholder map-placeholder--setup">
           <span className="map-placeholder-icon">📍</span>
           <strong>Google Maps belum diaktifkan</strong>
-          <p>Masukkan Google Maps API Key pada variabel <code>GOOGLE_MAPS_API_KEY</code> di bagian atas file <code>src/app.jsx</code>.</p>
-          <a href="https://console.cloud.google.com/google/maps-apis" target="_blank" rel="noreferrer">Buka Google Maps Platform ↗</a>
+          <p>Masukkan Google Maps API Key pada variabel GOOGLE_MAPS_API_KEY.</p>
+          <a
+            href="https://console.cloud.google.com/google/maps-apis"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Buka Google Maps Platform ↗
+          </a>
         </div>
       )}
+
       {mapStatus === 'error' && (
         <div className="map-placeholder map-placeholder--setup">
           <span className="map-placeholder-icon">⚠️</span>
@@ -236,7 +308,13 @@ function GoogleMapPicker({ apiKey, onLocationChange }) {
           <p>{mapError}</p>
         </div>
       )}
-      {mapStatus === 'ready' && <p className="map-helper">Ketuk peta untuk meletakkan pin, atau geser pin merah ke titik alamat tujuan.</p>}
+
+      {mapStatus === 'ready' && (
+        <p className="map-helper">
+          Ketuk peta untuk meletakkan pin, atau geser pin merah
+          ke lokasi pengantaran.
+        </p>
+      )}
     </div>
   );
 }

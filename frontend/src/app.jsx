@@ -574,6 +574,8 @@ function OrderPage({ onCreateOrder, isSaving, errorMessage, menuItems, cart, onA
   const [quantity, setQuantity] = useState(1);
   // [CHEATSHEET] Mengontrol panel CRUD menu owner.
   const [showAdmin, setShowAdmin] = useState(false);
+  // Panel admin hanya ditampilkan pada route khusus owner, bukan katalog pelanggan.
+  const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin';
   const [cartNotice, setCartNotice] = useState('');
 
   // [CHEATSHEET] Jika API aktif, gunakan menu dari database; jika tidak, tampilkan data awal.
@@ -622,7 +624,9 @@ function OrderPage({ onCreateOrder, isSaving, errorMessage, menuItems, cart, onA
           <h1>Find your<br /><span>happy spoon.</span></h1>
           <p>Mau yang sudah jadi atau mau racik sendiri? Pilih pudding favoritmu, kami siapkan dengan penuh cinta.</p>
           <div className="menu-trust-points"><span><i>✓</i> Freshly prepared</span><span><i>✓</i> Real banana goodness</span></div>
-          <button className="menu-admin-trigger" type="button" onClick={() => setShowAdmin(true)}>⚙ Kelola menu & data pesanan</button>
+          {isAdminRoute && (
+            <button className="menu-admin-trigger" type="button" onClick={() => setShowAdmin(true)}>⚙ Kelola menu & data pesanan</button>
+          )}
         </div>
         <div className="menu-intro-photo">
           <img src="/images/banamoly-packaging.webp" alt="Banana pudding Banamoly dalam kemasan aslinya" />
@@ -937,7 +941,7 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('banamoly-cart') || '[]'); } catch { return []; }
   });
   // [CHEATSHEET] Menyimpan halaman dan order aktif agar pelanggan tidak kehilangan proses saat refresh.
-  const [page, setPage] = useState('home');
+  const [page, setPage] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/admin' ? 'order' : 'home');
   const [order, setOrder] = useState(() => {
     try { return JSON.parse(localStorage.getItem('banamoly-active-order') || 'null'); } catch { return null; }
   });

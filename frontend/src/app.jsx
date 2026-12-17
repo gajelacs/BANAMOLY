@@ -11,10 +11,9 @@ const BRAND_INFO = {
   whatsapp: '6282122222222', // GANTI dengan nomor WhatsApp format internasional tanpa tanda +
   location: 'Mulyosari', // GANTI lokasi/alamat usaha
   openingHours: 'Senin–Sabtu, 09.00–18.00 WIB', // GANTI jam operasional
-  producer: 'Cigga / Owner Banamoly', // GANTI nama produsen
-  founded: '2023', // GANTI tahun berdiri Banamoly
+  producer: 'Civva - Owner of Banamoly', // GANTI nama produsen
+  founded: '2025', // GANTI tahun berdiri Banamoly
   instagram: '@banamoly', // GANTI akun Instagram
-  tiktok: '@banamoly' // GANTI akun TikTok
 };
 
 // 2) EDIT HARGA DI SINI. Semua nominal dalam Rupiah.
@@ -72,7 +71,7 @@ const getMenuProductImage = (item) => {
 };
 
 // 4) EDIT BIAYA PENGIRIMAN DAN KONFIGURASI GOOGLE MAPS DI SINI.
-const GOOGLE_MAPS_API_KEY = 'MASUKKAN_GOOGLE_MAPS_API_KEY_DI_SINI'; // WAJIB DIISI agar Google Maps interaktif aktif.
+const GOOGLE_MAPS_API_KEY = 'AIzaSyBV2KUikKy8d6ubBnbxb1aVo5TIDDvVsj4'; // WAJIB DIISI agar Google Maps interaktif aktif.
 const DEFAULT_MAP_CENTER = { lat: -7.2575, lng: 112.7521 }; // TITIK AWAL DEMO: Surabaya. Ubah sesuai area layanan Banamoly.
 
 // 5) TARUH FOTO QRIS DI frontend/public/images/qris-banamoly.png.
@@ -283,6 +282,14 @@ function Header({ page, setPage, onOrder, canInstall, onInstall }) {
 
 function HomePage({ onOrder, menuItems }) {
   const [expandedStories, setExpandedStories] = useState([]);
+  // Mengontrol detail tambahan pada setiap kartu produk di section Our Menu.
+  const [expandedMenu, setExpandedMenu] = useState([]);
+
+  const toggleMenuDetail = (id) => {
+    setExpandedMenu((current) => current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id]);
+  };
 
   const toggleStory = (index) => {
     setExpandedStories((current) => current.includes(index)
@@ -304,28 +311,24 @@ function HomePage({ onOrder, menuItems }) {
 
   const stories = [
     {
-      number: '01',
       image: '/images/story-1.png',
       title: 'Berawal dari tugas kuliah',
       text: 'Banamoly bermula dari sebuah tugas perkuliahan dan ide sederhana untuk membuat dessert yang punya ciri khas.',
       more: 'Dari menyusun konsep, mengenali peluang, sampai memilih banana pudding sebagai produk utama, semuanya menjadi langkah pertama perjalanan kami.'
     },
     {
-      number: '02',
       image: '/images/story-2.png',
       title: 'Eksperimen rasa',
       text: 'Kami mulai mencoba berbagai bahan, rasa, glaze, dan topping untuk menemukan kombinasi yang paling pas.',
       more: 'Setiap percobaan menjadi proses belajar. Kami ingin menghadirkan pudding yang lembut, creamy, dan tetap seru untuk dikreasikan.'
     },
     {
-      number: '03',
       image: '/images/story-3.png',
       title: 'Dari ide jadi bisnis',
       text: 'Tugas kuliah berkembang menjadi langkah nyata untuk memperkenalkan Banamoly kepada lebih banyak orang.',
       more: 'Masukan dari orang sekitar membantu kami menyempurnakan produk, kemasan, dan cara Banamoly berinteraksi dengan pelanggan.'
     },
     {
-      number: '04',
       image: '/images/story-4.png',
       title: 'Terus bertumbuh',
       text: 'Banamoly terus berkembang dengan satu tujuan: membagikan momen manis lewat setiap sendok pudding.',
@@ -490,6 +493,21 @@ function HomePage({ onOrder, menuItems }) {
                   </div>
                   <h3>{item.name.replace(' Signature', '')}</h3>
                   <p>{item.description}</p>
+                  {expandedMenu.includes(item.id) && (
+                    <div className="home-menu-extra">
+                      <strong>{item.name}</strong>
+                      <p>{item.description || 'Banana pudding pilihan Banamoly, dibuat fresh setelah dipesan.'}</p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="home-menu-order-link"
+                    aria-expanded={expandedMenu.includes(item.id)}
+                    onClick={() => toggleMenuDetail(item.id)}
+                  >
+                    {expandedMenu.includes(item.id) ? 'Read Less' : 'Read More'}
+                    <span>{expandedMenu.includes(item.id) ? '↑' : '↓'}</span>
+                  </button>
                   <button type="button" className="home-menu-order-link" onClick={onOrder}>
                     Order this <span>↗</span>
                   </button>
@@ -550,7 +568,6 @@ function HomePage({ onOrder, menuItems }) {
             <strong>Let's be friends!</strong>
             <div className="social-links">
               <a href={`https://instagram.com/${BRAND_INFO.instagram.replace('@', '')}`} target="_blank" rel="noreferrer">Instagram ↗</a>
-              <a href={`https://tiktok.com/${BRAND_INFO.tiktok}`} target="_blank" rel="noreferrer">TikTok ↗</a>
             </div>
           </article>
         </div>
@@ -799,7 +816,7 @@ function AdminPanel({ onClose, onMenuChanged }) {
     <div className="admin-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="admin-panel" role="dialog" aria-modal="true" aria-label="Panel pengelolaan Banamoly">
         <div className="admin-panel-header"><div><span className="section-kicker">BANAMOLY OWNER AREA</span><h2>Kelola toko</h2><p>Atur menu dan pantau pesanan yang tersimpan di database.</p></div><button type="button" className="admin-close" onClick={onClose} aria-label="Tutup panel">×</button></div>
-        {!authenticated ? <form className="admin-login-form" onSubmit={login}><label className="field-label">Kunci admin owner<input type="password" value={adminKey} onChange={(event) => setAdminKey(event.target.value)} placeholder="Masukkan BANAMOLY_ADMIN_KEY" required /></label><button className="button button-dark" type="submit">Masuk ke panel owner →</button><small></small></form> : <>
+        {!authenticated ? <form className="admin-login-form" onSubmit={login}><label className="field-label">Kunci admin owner<input type="password" value={adminKey} onChange={(event) => setAdminKey(event.target.value)} placeholder="Masukkan BANAMOLY_ADMIN_KEY" required /></label><button className="button button-dark" type="submit">Masuk ke panel owner →</button><small>Kunci admin diatur melalui file backend/.env.</small></form> : <>
           <div className="admin-tabs"><button type="button" className={activeTab === 'menu' ? 'active' : ''} onClick={() => setActiveTab('menu')}>CRUD Menu</button><button type="button" className={activeTab === 'orders' ? 'active' : ''} onClick={() => setActiveTab('orders')}>Data Pesanan</button></div>
           {notice && <p className="admin-notice" role="status">{notice}</p>}
           {activeTab === 'menu' ? <div className="admin-content-grid">
@@ -885,7 +902,7 @@ function PaymentPage({ order, onComplete, isSaving, errorMessage, deliveryConfig
           </section>
 
           <section className="checkout-card delivery-choice-card">
-            <div className="checkout-card-heading"><div><span className="step-pill">02 / DELIVERY OPTION</span><h2>Pilih cara pengantaran</h2><p>Sesuaikan dengan lokasi dan waktu yang kamu inginkan.</p></div><span className="checkout-heading-icon">🛵</span></div>
+            <div className="checkout-card-heading"><div><span className="step-pill">DELIVERY OPTION</span><h2>Pilih cara pengantaran</h2><p>Sesuaikan dengan lokasi dan waktu yang kamu inginkan.</p></div><span className="checkout-heading-icon">🛵</span></div>
             <div className="delivery-method-options">
               <button type="button" className={`delivery-method-option ${deliveryMethod === 'owner' ? 'is-selected' : ''}`} onClick={() => setDeliveryMethod('owner')} aria-pressed={deliveryMethod === 'owner'}><span className="delivery-method-icon">🍌</span><span><strong>Diantar Banamoly</strong><small>Jam operasional: {deliveryConfig.ownerHours}</small><b>{formatRupiah(deliveryConfig.ownerFee)} ongkir</b></span><i>{deliveryMethod === 'owner' ? '✓' : ''}</i></button>
               <button type="button" className={`delivery-method-option ${deliveryMethod === 'gojek' ? 'is-selected' : ''}`} onClick={() => setDeliveryMethod('gojek')} aria-pressed={deliveryMethod === 'gojek'}><span className="delivery-method-icon">🛵</span><span><strong>Gojek / GoSend</strong><small>Pesan kurir melalui aplikasi Gojek.</small><b>Ongkir dibayar ke driver</b></span><i>{deliveryMethod === 'gojek' ? '✓' : ''}</i></button>
@@ -894,7 +911,7 @@ function PaymentPage({ order, onComplete, isSaving, errorMessage, deliveryConfig
           </section>
 
           <section className="checkout-card qris-card">
-            <div className="checkout-card-heading"><div><span className="step-pill">03 / PAYMENT METHOD</span><h2>Pay with QRIS</h2><p>Scan kode QRIS Banamoly melalui aplikasi pembayaran pilihanmu.</p></div><span className="qris-badge">QRIS</span></div>
+            <div className="checkout-card-heading"><div><span className="step-pill">PAYMENT METHOD</span><h2>Pay with QRIS</h2><p>Scan kode QRIS Banamoly melalui aplikasi pembayaran pilihanmu.</p></div><span className="qris-badge">QRIS</span></div>
             <div className="qris-content"><div className="qris-image-frame">{!qrisImageFailed ? <img src={QRIS_IMAGE} alt="QRIS Banamoly" onError={() => setQrisImageFailed(true)} /> : <div className="qris-placeholder"><span>▦</span><strong>QRIS BANAMOLY</strong><small>Letakkan foto QRIS di folder public/images</small></div>}</div><div className="qris-instructions"><span className="qris-small-label">HOW TO PAY</span><ol><li>Buka aplikasi e-wallet atau mobile banking.</li><li>Pilih menu scan QRIS dan pindai kode di samping.</li><li>Masukkan nominal sesuai total pesanan.</li><li>Simpan bukti pembayaran untuk arsip pribadi.</li></ol><div className="qris-reminder">Pastikan nama merchant dan nominal sudah benar sebelum membayar.</div></div></div>
           </section>
         </div>
